@@ -6,8 +6,8 @@
 EntryAad_ALL_Texts.zip holds <lang>.txt ("id=text" lines, same format as BMW's PluginsCoded apps) and
 EntryAad_ALL_Images.zip holds <imageId>.png, from hmiapp/res. The texts are UTF-8 with their accents, as BMW's own apps
 store theirs in the same format (<app>_common_Texts.zip, <app>_mini_Texts.zip: fr-FR.txt "Démarrage du navigateur
-Internet échoué"); the letters are limited to Latin-1 and Latin Extended-A (French, German, Spanish, Italian,
-Portuguese, Polish), which the iDrive's own languages use. Both are reproducible: same input, same bytes. The Help
+Internet échoué"); the letters are limited to Latin-1, Latin Extended-A, and Russian Cyrillic. Both are
+reproducible: same input, same bytes. The Help
 page's title carries the project's version (VERSION), so a photo of it tells which version a car runs.
 
 Usage: make_db.py <res dir> <output dir>
@@ -247,10 +247,18 @@ def project_version():
 
 
 def allowed(text):
-    """Printable ASCII, and the accented Latin letters of the iDrive's own languages (Latin-1, Latin Extended-A): no
-    control character, no line break, nothing outside the iDrive's Latin fonts."""
+    """Allow printable ASCII, Latin-1 and Latin Extended-A letters, and Russian Cyrillic letters.
+
+    Exclude multiplication and division signs, control characters, and line breaks.
+    """
     return (
-        all(" " <= c <= "~" or "\u00c0" <= c <= "\u017f" for c in text)
+        all(
+           " " <= c <= "~"
+           or "\u00c0" <= c <= "\u017f"
+           or "\u0410" <= c <= "\u044f"
+           or c in "\u0401\u0451"
+           for c in text
+        )
         and "\u00d7" not in text
         and "\u00f7" not in text
     )
